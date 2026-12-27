@@ -26,7 +26,7 @@ Python 3.12. The engine, MCP server and tests need no packages. All data is an i
 ```sh
 python -m ofek status
 python -m ofek buy 2400
-python -m unittest                  # 15 tests; one also needs Node
+python -m unittest                  # one test also needs Node
 python -m evals.calibration         # said vs. came true, about 15 seconds on 6 cores
 ```
 

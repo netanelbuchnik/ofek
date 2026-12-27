@@ -26,7 +26,8 @@ and gives the same answer twice. A language model asked for the odds would give 
 
 A purchase is safe on a day if at least 85% of futures stay above zero **from its charge date to the
 end**. That is the 15th percentile of each path's future minimum. One backward pass gives it for all
-days, so finding the earliest date needs no further simulations. The test checks the date is exact:
+days, so finding the earliest date needs no further simulations. If an overdraft is likely before the
+charge anyway, nothing is called safe, even though the purchase would not be its cause. The test checks the date is exact:
 one day sooner fails.
 
 ## 4. The forecast has to know what it does not know

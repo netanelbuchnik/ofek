@@ -41,10 +41,24 @@ class Forecast:
     def tightest(self) -> int:
         return min(range(len(self.band)), key=lambda i: self.band[i][1])
 
+    def covers(self, day: int) -> bool:
+        """Is a purchase on `day` also charged inside the forecast? By card it can land after it."""
+        return self._charge[day] < len(self.dates)
+
     def spare(self, day: int = 0) -> int:
-        """What can be bought on `day` and still stay above zero in CONFIDENCE of futures."""
-        c = self._charge[day]
-        return max(0, int(self._safe[c])) if c < len(self._safe) else 0
+        """What can be bought on `day` and still stay above zero in CONFIDENCE of futures.
+
+        Nothing, if an overdraft is likely anyway: by card the purchase itself lands later and
+        would not cause it, but calling it safe would mislead.
+        """
+        if not self.covers(day) or self._safe[day] < 0:
+            return 0
+        return max(0, int(self._safe[self._charge[day]]))
+
+    @property
+    def cushion(self) -> float:
+        """The lowest point ahead in a cautious future. Negative when money is missing."""
+        return self._safe[0]
 
     def earliest(self, amount: int) -> date | None:
         """First day a one-time purchase is safe. Needs two weeks of forecast after it."""

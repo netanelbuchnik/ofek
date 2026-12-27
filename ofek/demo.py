@@ -4,6 +4,7 @@ from __future__ import annotations
 import random
 from datetime import date, timedelta
 
+from .forecast import simulate
 from .model import Bill, Household, add_months, month_key, on_day
 from .store import Ledger
 
@@ -39,9 +40,17 @@ def live(ledger: Ledger, home: Household, first: date, n: int, rng: random.Rando
             buy(60, 320, rng.choice(("shopping", "leisure", "children", "health")))
 
 
-def household(today: date, seed: int = 7, opening: int = 690000) -> tuple[Ledger, Household]:
+def household(today: date, seed: int = 7, cushion: int = 180000) -> tuple[Ledger, Household]:
+    """The demo. The opening balance is set so that a cautious future has `cushion` left at its
+    lowest point, whatever the date."""
+    ledger = _lived(today, seed, 0)
+    f = simulate(ledger.snapshot(today, HOME), HOME)
+    return _lived(today, seed, round(cushion - f.cushion)), HOME
+
+
+def _lived(today: date, seed: int, opening: int) -> Ledger:
     ledger, start = Ledger(), today - timedelta(75)
     ledger.count("bank", opening, start)
     ledger.count("cash", 90000, start)
     live(ledger, HOME, start + timedelta(1), 75, random.Random(seed))
-    return ledger, HOME
+    return ledger

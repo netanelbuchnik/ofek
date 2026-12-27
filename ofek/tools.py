@@ -113,6 +113,9 @@ class Toolbox:
             raise ToolError("this household has a fixed salary, extra work days change nothing")
         f = self._forecast(Scenario(round(purchase * 100), purchase_in_days,
                                     extra_work_days_per_month, 1 + daily_spending_change_pct / 100))
+        if purchase and not f.covers(purchase_in_days):
+            raise ToolError("the card charge for this purchase comes after the 92-day forecast ends, "
+                            "so its effect is unknown; try an earlier day")
         return {"odds_no_overdraft_pct": percent(f.odds), "odds_before_pct": percent(self._forecast().odds)}
 
     def _spending(self):
@@ -120,6 +123,10 @@ class Toolbox:
                                for c, a, b in self.ledger.trend(self.today)]}
 
     def _add(self, amount, category, pay):
+        for bill in self.home.bills:               # this category marks the month's bill as paid
+            if category == bill.name and amount * 100 < bill.amount / 2:
+                raise ToolError(f"{category} is a monthly bill of {shekels(bill.amount)}; "
+                                "use another category for a smaller expense")
         try:
             self.ledger.expense(round(amount * 100), self.today, category[:40], pay,
                                 card_day=self.home.card_day)

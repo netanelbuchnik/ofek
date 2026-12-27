@@ -58,12 +58,25 @@ class LedgerRules(unittest.TestCase):
     def test_append_only(self):
         led = Ledger()
         s = led.count("bank", 100, D(2027, 1, 1))
-        for sql in ("UPDATE entries SET amount = 5", "DELETE FROM entries"):
+        for sql in ("UPDATE entries SET amount = 5", "DELETE FROM entries",
+                    "REPLACE INTO entries(seq,kind,account,amount,occurred_on,settles_on)"
+                    " VALUES (1,'count','bank',9,'2027-01-01','2027-01-01')"):
             with self.assertRaises(Exception):
                 led.db.execute(sql)
         led.void(s, D(2027, 1, 1))
         with self.assertRaises(Exception):
             led.void(s, D(2027, 1, 1))
+
+        self.assertEqual(led.balances(D(2027, 1, 1))["bank"], 0)
+
+    def test_only_a_live_single_row_can_be_voided(self):
+        led, day = Ledger(), D(2027, 1, 1)
+        v = led.void(led.count("bank", 100, day), day)
+        led.move(500, day, "bank", "cash")
+        for seq in (v, v + 1, 999):                # a void, half a move, nothing
+            with self.assertRaises(ValueError):
+                led.void(seq, day)
+        self.assertEqual(sum(led.balances(day).values()), 0)
 
     def test_days_without_spending_count(self):
         led = Ledger()
@@ -90,6 +103,12 @@ class Forecasting(unittest.TestCase):
         self.assertGreaterEqual(simulate(self.snap, FIXED, Scenario(500000, i)).odds, .85)
         self.assertLess(simulate(self.snap, FIXED, Scenario(500000, i - 1)).odds, .85)
 
+    def test_nothing_is_safe_while_an_overdraft_is_coming(self):
+        """Rent on the 5th fails; a card purchase now is charged on the 10th, after the salary."""
+        home = Household(900000, 7, 0, (Bill("rent", 300000, 5),), card_day=10, started=D(2027, 1, 1))
+        f = simulate(Snapshot(D(2027, 1, 2), 100000), home)
+        self.assertEqual((f.odds, f.spare(), f.earliest(10000)), (0, 0, D(2027, 1, 7)))
+
     def test_changes_push_the_right_way_and_repeat(self):
         home = Household(50000, 10, 300000, FIXED.bills, days_low=8, days_high=16, card_day=10, deduction_pct=10,
                          started=D(2027, 1, 1))
@@ -109,7 +128,7 @@ class Forecasting(unittest.TestCase):
         const mk=(o,b,sp,inc)=>E.simulate([{type:'count',acc:'bank',amount:o,date:'2027-01-01',at:1}],
           {start:'2027-01-01',inc,bills:b,card:10,spend:sp,tithe:10},'2027-01-02');
         const B=[{n:'a',a:3000,day:5,pay:'bank'},{n:'b',a:200,day:20,pay:'card'},{n:'c',a:90,day:31,pay:'card'}];
-        const f=mk(5100,B,0,{type:'fixed',a:8000,day:1}),g=mk(4600,[],3000,{type:'day',a:500,lo:8,hi:16,day:10});
+        const f=mk(5100,B,0,{type:'fixed',a:8000,day:1}),g=mk(4600,[{n:'rent',a:3000,day:5,pay:'bank'}],3000,{type:'day',a:500,lo:8,hi:16,day:10});
         console.log(JSON.stringify({exact:f.band.map(b=>b[1]),band:g.band,odds:g.ok}))"""
         engine = Path(__file__).parents[1] / "web" / "engine.js"
         got = json.loads(subprocess.run(["node", "-e", js, str(engine)], capture_output=True,
@@ -119,9 +138,10 @@ class Forecasting(unittest.TestCase):
                          started=D(2027, 1, 1))
         for (_, p50, _), want in zip(simulate(self.snap, home).band, got["exact"], strict=True):
             self.assertAlmostEqual(p50 / 100, want, places=4)
-        rnd = Household(50000, 10, 300000, days_low=8, days_high=16, card_day=10, deduction_pct=10,
+        rnd = Household(50000, 10, 300000, (Bill("rent", 300000, 5),), days_low=8, days_high=16, card_day=10, deduction_pct=10,
                         started=D(2027, 1, 1))
         f = simulate(Snapshot(D(2027, 1, 2), 460000), rnd, paths=6000)
+        self.assertTrue(.05 < f.odds < .95, f.odds)              # otherwise the next line proves little
         self.assertAlmostEqual(f.odds, got["odds"], delta=.03)
         gaps = [a / 100 - b for mine, theirs in zip(f.band, got["band"], strict=True)
                 for a, b in zip(mine, theirs)]

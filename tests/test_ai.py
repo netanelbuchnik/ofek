@@ -7,7 +7,7 @@ from types import SimpleNamespace as NS
 
 from ofek.agent import Agent, AgentStopped, invented_numbers
 from ofek.demo import household
-from ofek.tools import Toolbox
+from ofek.tools import Toolbox, ToolError
 
 TODAY = date(2027, 1, 20)
 
@@ -73,7 +73,45 @@ class AgentLoop(unittest.TestCase):
         self.assertEqual(invented_numbers("On 3.2 you have 6,000", ev), ["3.2", "6,000"])
 
 
+class Tools(unittest.TestCase):
+    def test_a_purchase_charged_after_the_forecast_is_not_called_safe(self):
+        box = Toolbox(*household(TODAY), TODAY)
+        with self.assertRaises(ToolError):
+            box.call("what_if", {"purchase": 500000, "purchase_in_days": 77})
+        self.assertEqual(json.loads(box.call("what_if", {"purchase": 500000, "purchase_in_days": 20}))
+                         ["odds_no_overdraft_pct"], 1)
+
+    def test_a_small_expense_cannot_mark_a_bill_as_paid(self):
+        day = date(2027, 1, 8)                     # utilities, 520, are due on the 12th
+        box = Toolbox(*household(day), day)
+        with self.assertRaises(ToolError):
+            box.call("add_expense", {"amount": 1, "category": "utilities", "pay": "cash"})
+        box.call("add_expense", {"amount": 540, "category": "utilities", "pay": "bank"})
+
+    def test_the_demo_makes_sense_on_any_date(self):
+        for day in (date(2026, 12, 30), date(2027, 2, 28), date(2027, 6, 1), date(2027, 10, 11)):
+            box = Toolbox(*household(day), day)
+            self.assertIn(json.loads(box.call("get_status", {}))["odds_no_overdraft_pct"], range(86, 100))
+
+    def test_command_line_errors_are_one_line(self):
+        for amount in ("abc", "-5", "nan"):
+            r = subprocess.run([sys.executable, "-m", "ofek", "buy", amount], capture_output=True, text=True)
+            self.assertEqual((r.returncode, r.stderr.count("\n"), r.stderr[:6]), (1, 1, "error:"))
+
+
 class Mcp(unittest.TestCase):
+    def test_broken_messages_do_not_end_the_session(self):
+        call = '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":%s}'
+        bad = [call % "[1]", call % '{"name":[]}', call % '{"name":"\\ud800"}', "[" * 200000,
+               '{"id":' + "9" * 5000 + "}", "5"]
+        out = subprocess.run([sys.executable, "-m", "ofek", "mcp"], capture_output=True, text=True,
+                             encoding="utf-8", check=True,
+                             input="\n".join(bad) + '\n{"jsonrpc":"2.0","id":2,"method":"ping"}\n').stdout
+        r = [json.loads(x) for x in out.splitlines()]
+        self.assertEqual(len(r), len(bad) + 1)
+        self.assertTrue(all("error" in x for x in r[:-1]))
+        self.assertEqual(r[-1], {"jsonrpc": "2.0", "id": 2, "result": {}})
+
     def test_a_real_session_over_stdio(self):
         ask = [{"id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
                {"method": "notifications/initialized"}, {"id": 2, "method": "tools/list"},

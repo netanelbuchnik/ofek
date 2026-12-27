@@ -69,7 +69,8 @@ GROUP BY category ORDER BY now DESC
 class Ledger:
     def __init__(self, path: str = ":memory:"):
         self.db = sqlite3.connect(path, isolation_level=None)
-        self.db.executescript(SCHEMA)
+        # without recursive_triggers, REPLACE deletes the old row and no_delete never fires
+        self.db.executescript("PRAGMA foreign_keys = ON; PRAGMA recursive_triggers = ON;" + SCHEMA)
 
     def _add(self, kind, occurred: date, account=None, amount=0, category="", note="",
              settles: date | None = None, phase=1, voids=None) -> int:
@@ -105,6 +106,11 @@ class Ledger:
         return self._add("work", on)
 
     def void(self, seq: int, on: date) -> int:
+        row = self.db.execute("SELECT kind FROM live WHERE seq = ?", (seq,)).fetchone()
+        if row is None:
+            raise ValueError("nothing to void: no such entry, or it is already voided")
+        if row[0] == "move":                       # half a move would create money
+            raise ValueError("a move has two rows: record the opposite move instead")
         return self._add("void", on, voids=seq)
 
     def balances(self, today: date) -> dict[str, int]:
