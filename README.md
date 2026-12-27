@@ -50,10 +50,24 @@ As an MCP server, run from this folder: `python -m ofek mcp`. The web app is `we
 | [`evals/calibration.py`](evals/calibration.py) | Whether 80% means 80% |
 | [`docs/architecture.md`](docs/architecture.md) | Decisions, alternatives, limits |
 
+## How it was built: directing an AI agent
+
+I directed this project and an AI coding agent wrote the code. Working this way let one student take a
+whole system, from database to web app, to a tested state quickly. Speed is only useful if the result
+can be trusted, so the work around the agent matters more than the typing:
+
+- **Clear boundaries.** The model picks tools and words, code produces numbers, a person approves writes.
+- **Measure before believing.** The first forecast looked right and passed its tests. Measuring it showed
+  an 80% band that held 59%; after the fix it holds 79%.
+- **Passing tests are not the finish line.** With every test green, I asked for a full review. It found
+  eight faults, the worst one calling a purchase safe while an overdraft was already likely. All were
+  fixed, and new tests now guard against the main ones.
+- **Decisions in writing.** [`docs/architecture.md`](docs/architecture.md) gives the reasons, the
+  alternatives and the limits.
+- **Checked on every change.** The tests and the calibration run automatically on each push.
+
 ## Limits
 
 Calibration was measured on simulated households, not on real bank data. The agent loop is tested
 with a scripted model, not yet scored on live model answers. One household per database, no sign-in.
 A forecast is an estimate, not financial advice.
-
-Built with an AI coding agent.
