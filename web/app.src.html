@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>אופק תחזית כסף</title>
+<meta name="claude:search" content="Hebrew personal finance app that forecasts money like weather. It runs 600 simulated futures for the next 90 days and shows the odds of staying out of overdraft as a landscape of hills over water. People log by typing, speaking or photographing a receipt in one line, test purchases, and ask questions. Opens on a sample household. Also: budget app, cash-flow forecast, תקציב, תחזית תזרים.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1417);--ink:light-dark(#0c2128,#eef5f6);--mut:light-dark(#4f646b,#9db1b7);--line:light-dark(#d8e1e4,#24343a);--soft:light-dark(#edf3f4,#142227);--deep:light-dark(#0e4453,#8fd6dd);--on:light-dark(#fff,#062028);--hot:#ff8a5c;--red:light-dark(#b3321a,#ff9a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip;padding-bottom:150px}
+h1,h2,p,ul{margin:0;padding:0}h2{font-size:20px;font-weight:700;line-height:1.25;margin-bottom:10px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:14px;padding:8px 16px;background:var(--soft)}
+input,select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:8px 12px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+bdi{unicode-bidi:isolate;font-variant-numeric:tabular-nums}small{font-size:14px;color:var(--mut)}
+.wrap{max-width:760px;margin:auto;padding-inline:max(18px,4vw)}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.pri{background:var(--deep);color:var(--on);font-weight:700}.wide{width:100%;min-height:54px;font-size:17px}
+.link{background:none;color:var(--deep);font-weight:500;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+#demo{background:var(--hot);color:#0c2128}#demo .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:6px;font-weight:500}
+#demo button{background:#0c2128;color:#fff;white-space:nowrap}
+#msg{background:var(--red);color:var(--bg);padding:10px 18px}
+#sky{--a:#0b4a5e;--b:#e9a06a;--r3:#6e9a9a;--r2:#2f6f78;--r1:#12414c;--w:#082a35;color:#fff;background:linear-gradient(var(--a) 38%,var(--b) 74%);position:relative;overflow:hidden}
+#sky[data-m=cloud]{--a:#3c4a5c;--b:#b59a8f;--r3:#7d8791;--r2:#4c5d69;--r1:#263842;--w:#13232b}
+#sky[data-m=storm]{--a:#1c232d;--b:#66626a;--r3:#59616a;--r2:#39434d;--r1:#1d262e;--w:#0a1217}
+#sky .wrap{position:relative;z-index:1;padding-top:14px;pointer-events:none}#sky .wrap button{pointer-events:auto}
+.bar{display:flex;align-items:center;justify-content:space-between}.bar b{font-size:20px;font-weight:800}
+.bar button{background:#ffffff1f;border-radius:50%;width:44px;padding:0;display:grid;place-items:center}
+#odds{font-size:clamp(84px,25vw,132px);font-weight:200;line-height:.95;letter-spacing:-.04em;margin-top:6px}#odds span{font-size:.45em;letter-spacing:0}
+#odds+p{font-size:18px;font-weight:500;max-width:19em;line-height:1.3}
+#scene{height:290px;margin-top:-26px;position:relative;touch-action:pan-y;cursor:ew-resize;direction:ltr}
+#scene svg{width:100%;height:100%;display:block}
+#tag{position:absolute;top:26px;direction:rtl;background:#fff;color:#0c2128;border-radius:12px;padding:5px 12px;font-size:14px;line-height:1.35;transform:translateX(-50%);white-space:nowrap;text-align:center;pointer-events:none}#tag b{font-size:19px;display:block}
+.view{display:grid;gap:26px;padding-block:20px;grid-template-columns:minmax(0,1fr)}
+#room{display:flex;align-items:end;justify-content:space-between;gap:14px}#room b{font-size:38px;font-weight:800;line-height:1.05;display:block}#room>div:last-child{text-align:end}#room>div:last-child b{font-size:22px}
+.tip{display:flex;gap:12px;align-items:center;padding-block:11px;border-top:1px solid var(--line)}.tip .ic{color:var(--deep)}.tip.bad .ic{color:var(--red)}.tip span{flex:1}.tip b{white-space:nowrap}
+.tip button{padding-block:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}label{font-size:14px;color:var(--mut);display:block}label input,label select{color:var(--ink);font-size:16px;margin-top:3px}
+.amt{display:flex;align-items:center;gap:8px;border-bottom:3px solid var(--deep)}.amt input{border:0;background:none;padding:0;font-size:44px;font-weight:800;height:62px}.amt input:focus-visible{outline:0}.amt:focus-within{border-color:var(--hot)}.amt span{font-size:26px;font-weight:700}
+#ans{border-radius:20px;background:var(--deep);color:var(--on);padding:18px;margin-block:14px}#ans b{display:block;font-size:26px;font-weight:800;line-height:1.2}#ans.no{background:light-dark(#7a2a18,#ffb09a);color:light-dark(#fff,#2a0b04)}
+#cal{display:grid;grid-template-columns:repeat(23,minmax(0,1fr));gap:3px}#cal i{aspect-ratio:1;border-radius:4px;background:var(--line)}#cal i.y{background:var(--deep)}#cal i.m{background:var(--hot)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}.key span{display:flex;align-items:center;gap:6px;font-size:14px}.key i{width:12px;height:12px;border-radius:4px;background:var(--line)}
+.sl{padding-block:8px}.sl div{display:flex;justify-content:space-between}input[type=range]{padding:0;border:0;background:none;accent-color:var(--deep);min-height:40px}
+.vs{display:flex;align-items:center;gap:14px;font-size:44px;font-weight:200;line-height:1.1}.vs b{font-weight:800}.vs .ic{width:28px;height:28px;color:var(--mut)}
+.cat{display:grid;grid-template-columns:minmax(0,6.5em) minmax(0,1fr) auto;gap:12px;align-items:center;padding-block:6px}.cat div{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}.cat i{display:block;height:100%;background:var(--deep)}
+#list{list-style:none;margin-top:8px}#list h3{font-size:14px;font-weight:500;color:var(--mut);margin:14px 0 0}#list button{display:flex;justify-content:space-between;gap:12px;width:100%;background:none;border-radius:0;padding:9px 0;text-align:start;border-bottom:1px solid var(--line)}#list span{overflow-wrap:anywhere}#list small{display:block}#list b{white-space:nowrap}.in{color:light-dark(#0a6b4c,#77d9ac)}
+#dock{position:fixed;inset-inline:0;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line)}
+#dock form{max-width:760px;margin:auto;padding:10px max(12px,3vw) 0;display:flex;gap:6px;align-items:center}
+#q{border-radius:24px;min-height:48px;background:var(--soft);border-color:transparent;padding-inline:16px;flex:1}
+#dock form button{width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}#go{background:var(--hot);color:#0c2128}#mic.on{background:var(--red);color:var(--bg)}
+nav{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}nav button{background:none;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;border-radius:0;padding:4px}nav [aria-current]{color:var(--deep);font-weight:700}
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:100%;max-width:560px;max-height:92dvh;margin:auto auto 0;border-radius:26px 26px 0 0;overflow-y:auto}dialog::backdrop{background:#04141aB0}dialog>div{padding:18px}
+@media(min-width:700px){dialog{margin:auto;border-radius:26px}#scene{height:340px}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.top h2{margin:0}
+.err{color:var(--red);font-weight:500;min-height:1.5em}
+.row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.7fr) minmax(0,1.1fr) 40px;gap:6px;margin-bottom:8px;align-items:center}.row input,.row select{padding-inline:8px}.row button{padding:0;min-height:44px;font-size:20px}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 40px}.row :nth-child(3){grid-row:2;grid-column:1}.row :nth-child(4){grid-row:2;grid-column:2/4}.row{padding-bottom:8px;border-bottom:1px solid var(--line)}}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:16px}.steps i{height:5px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--deep)}
+.item{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding-block:10px;border-top:1px solid var(--line);color:var(--ink);font-size:16px}.item input{width:22px;min-height:22px;accent-color:var(--deep);margin:0}
+#chat{display:grid;gap:12px;margin-bottom:14px}#chat p{white-space:pre-wrap;overflow-wrap:anywhere}#chat .me{justify-self:start;background:var(--soft);border-radius:18px 4px 18px 18px;padding:9px 14px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+#toast{position:fixed;inset-inline:16px;bottom:128px;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:5;min-height:54px}#toast button{background:none;text-decoration:underline;font-weight:700}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:u .2s ease-out}@keyframes u{from{transform:translateY(50px);opacity:.4}}#cal i{transition:background .2s}}
+</style>
+</head>
+<body>
+<div id="demo" hidden><div class="wrap"><span>משק בית לדוגמה</span><button id="start" type="button">להתחיל עם הנתונים שלי</button></div></div>
+<div id="msg" role="alert" hidden></div>
+<header id="sky" data-m="clear"><div class="wrap"><div class="bar"><b>אופק</b><button id="gear" type="button" aria-label="הגדרות"></button></div>
+<h1 id="odds">…</h1><p id="oddsT">מחשב 600 תרחישים</p></div>
+<div id="scene" role="slider" tabindex="0" aria-label="היום בתחזית" aria-valuemin="0" aria-valuemax="90"></div></header>
+<main class="wrap">
+<div class="view" id="v-now"><section id="room"></section><section id="tips"></section><section><h2>מה בדרך</h2><div id="next"></div></section></div>
+<div class="view" id="v-plan" hidden>
+ <section><h2>מתי אפשר לקנות?</h2><div class="amt"><input id="buy" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="מחיר בשקלים"><span>₪</span></div><div id="ans" role="status"></div><div id="cal" role="img"></div><div class="key"><span><i style="background:var(--deep)"></i>בטוח</span><span><i style="background:var(--hot)"></i>גבולי</span><span><i></i>עדיף לא</span></div></section>
+ <section><h2>ואם משנים משהו?</h2><div class="vs" id="vs" role="status"></div><div class="sl" id="slW"><div><label for="wk">עוד ימי עבודה בחודש</label><b id="wkV"></b></div><input id="wk" type="range" min="0" max="8" value="0"></div><div class="sl"><div><label for="sp">הוצאות יום-יום</label><b id="spV"></b></div><input id="sp" type="range" min="-40" max="20" step="5" value="0"></div></section>
+</div>
+<div class="view" id="v-log" hidden><section><h2 id="catT"></h2><div id="cats"></div></section><section><input id="find" type="search" placeholder="חיפוש בתנועות" aria-label="חיפוש בתנועות"><ul id="list"></ul><button id="more" class="wide" type="button" hidden>להציג עוד</button></section></div>
+</main>
+<div id="dock"><form id="cmd"><input id="q" autocomplete="off" enterkeyhint="send" aria-label="רישום או שאלה" placeholder="קפה 18 באשראי"><input id="file" type="file" accept="image/*" hidden><button id="cam" type="button" aria-label="צילום קבלה" hidden></button><button id="mic" type="button" aria-label="דיבור" hidden></button><button id="go" aria-label="שליחה"></button></form><nav id="tabs" aria-label="מסכים"></nav></div>
+<dialog id="dlg" aria-labelledby="dT"><div><div class="top"><h2 id="dT"></h2><button type="button" id="dX">סגירה</button></div><div id="dB"></div></div></dialog>
+<div id="toast" role="status" hidden><span></span><button type="button">ביטול</button></div>
+<script>
+@@ENGINE@@
+</script>
+<script>
+@@APP@@
+</script>
+</body>
+</html>
