@@ -23,6 +23,7 @@ bdi{unicode-bidi:isolate;font-variant-numeric:tabular-nums}small{font-size:14px;
 .link{background:none;color:var(--deep);font-weight:500;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
 #demo{background:var(--hot);color:#0c2128}#demo .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:6px;font-weight:500}
 #demo button{background:#0c2128;color:#fff;white-space:nowrap}
+@media(max-width:350px){#demo button{padding-inline:10px;font-size:14px}}
 #msg{background:var(--red);color:var(--bg);padding:10px 18px}
 #sky{--a:#0b4a5e;--b:#e9a06a;--r3:#6e9a9a;--r2:#2f6f78;--r1:#12414c;--w:#082a35;color:#fff;background:linear-gradient(var(--a) 38%,var(--b) 74%);position:relative;overflow:hidden}
 #sky[data-m=cloud]{--a:#3c4a5c;--b:#b59a8f;--r3:#7d8791;--r2:#4c5d69;--r1:#263842;--w:#13232b}
@@ -76,7 +77,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:100%;max-w
 <main class="wrap">
 <div class="view" id="v-now"><section id="room"></section><section id="tips"></section><section><h2>מה בדרך</h2><div id="next"></div></section></div>
 <div class="view" id="v-plan" hidden>
- <section><h2>מתי אפשר לקנות?</h2><div class="amt"><input id="buy" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="מחיר בשקלים"><span>₪</span></div><div id="ans" role="status"></div><div id="cal" role="img"></div><div class="key"><span><i style="background:var(--deep)"></i>בטוח</span><span><i style="background:var(--hot)"></i>גבולי</span><span><i></i>עדיף לא</span></div></section>
+ <section><h2>מתי אפשר לקנות?</h2><div class="amt"><input id="buy" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="מחיר בשקלים"><span>₪</span></div><div class="sl"><div><label for="kp">לשמור בצד להפתעות</label><b id="kpV"></b></div><input id="kp" type="range" min="0" max="5000" step="500" value="0"></div><div id="ans" role="status"></div><div id="cal" role="img"></div><div class="key"><span><i style="background:var(--deep)"></i>בטוח</span><span><i style="background:var(--hot)"></i>גבולי</span><span><i></i>עדיף לא</span></div></section>
  <section><h2>ואם משנים משהו?</h2><div class="vs" id="vs" role="status"></div><div class="sl" id="slW"><div><label for="wk">עוד ימי עבודה בחודש</label><b id="wkV"></b></div><input id="wk" type="range" min="0" max="8" value="0"></div><div class="sl"><div><label for="sp">הוצאות יום-יום</label><b id="spV"></b></div><input id="sp" type="range" min="-40" max="20" step="5" value="0"></div></section>
 </div>
 <div class="view" id="v-log" hidden><section><h2 id="catT"></h2><div id="cats"></div></section><section><input id="find" type="search" placeholder="חיפוש בתנועות" aria-label="חיפוש בתנועות"><ul id="list"></ul><button id="more" class="wide" type="button" hidden>להציג עוד</button></section></div>

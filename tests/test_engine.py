@@ -103,6 +103,15 @@ class Forecasting(unittest.TestCase):
         self.assertGreaterEqual(simulate(self.snap, FIXED, Scenario(500000, i)).odds, .85)
         self.assertLess(simulate(self.snap, FIXED, Scenario(500000, i - 1)).odds, .85)
 
+    def test_a_reserve_is_really_kept(self):
+        """A surprise as big as the reserve, on any day after the purchase, still ends well."""
+        f = simulate(self.snap, FIXED)
+        plain, kept = f.earliest(500000), f.earliest(500000, 200000)
+        self.assertGreater(kept, plain)
+        i, charged = f.dates.index(kept), settle_date(kept, FIXED.card_day)
+        line = [b[1] - 500000 * (d >= charged) for d, b in zip(f.dates, f.band)]
+        self.assertGreaterEqual(min(line[i:]), 200000)
+
     def test_nothing_is_safe_while_an_overdraft_is_coming(self):
         """Rent on the 5th fails; a card purchase now is charged on the 10th, after the salary."""
         home = Household(900000, 7, 0, (Bill("rent", 300000, 5),), card_day=10, started=D(2027, 1, 1))
@@ -129,14 +138,17 @@ class Forecasting(unittest.TestCase):
           {start:'2027-01-01',inc,bills:b,card:10,spend:sp,tithe:10},'2027-01-02');
         const B=[{n:'a',a:3000,day:5,pay:'bank'},{n:'b',a:200,day:20,pay:'card'},{n:'c',a:90,day:31,pay:'card'}];
         const f=mk(5100,B,0,{type:'fixed',a:8000,day:1}),g=mk(4600,[{n:'rent',a:3000,day:5,pay:'bank'}],3000,{type:'day',a:500,lo:8,hi:16,day:10});
-        console.log(JSON.stringify({exact:f.band.map(b=>b[1]),band:g.band,odds:g.ok}))"""
+        console.log(JSON.stringify({days:[[3000,0],[3000,2000],[5000,1000]].map(a=>f.earliest(...a)),exact:f.band.map(b=>b[1]),band:g.band,odds:g.ok}))"""
         engine = Path(__file__).parents[1] / "web" / "engine.js"
         got = json.loads(subprocess.run(["node", "-e", js, str(engine)], capture_output=True,
                                         text=True, check=True).stdout)
         home = Household(800000, 1, 0, (Bill("a", 300000, 5), Bill("b", 20000, 20, True),
                                         Bill("c", 9000, 31, True)), card_day=10, deduction_pct=10,
                          started=D(2027, 1, 1))
-        for (_, p50, _), want in zip(simulate(self.snap, home).band, got["exact"], strict=True):
+        same = simulate(self.snap, home)
+        self.assertEqual([same.dates.index(same.earliest(a, b)) for a, b in
+                          ((300000, 0), (300000, 200000), (500000, 100000))], got["days"])
+        for (_, p50, _), want in zip(same.band, got["exact"], strict=True):
             self.assertAlmostEqual(p50 / 100, want, places=4)
         rnd = Household(50000, 10, 300000, (Bill("rent", 300000, 5),), days_low=8, days_high=16, card_day=10, deduction_pct=10,
                         started=D(2027, 1, 1))

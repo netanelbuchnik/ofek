@@ -65,9 +65,12 @@ class Toolbox:
         amount = {"type": "number", "minimum": 1, "maximum": 10_000_000, "description": "in shekels"}
         self.tools = {t.name: t for t in (
             Tool("get_status", "Balances, money that is safe to spend, odds of 92 days without "
-                 "overdraft, and the tightest day ahead.", {}, self._status),
+                 "overdraft, the largest unplanned expense that would still be safe, and the tightest "
+                 "day ahead.", {}, self._status),
             Tool("earliest_purchase", "First date a one-time purchase is safe: at least 85% of "
-                 "simulated futures stay above zero.", {"amount": amount}, self._earliest, ("amount",)),
+                 "simulated futures stay above zero. The simulation knows only the kinds of expense already "
+                 "seen; keep_reserve leaves money aside for surprises.",
+                 {"amount": amount, "keep_reserve": amount}, self._earliest, ("amount",)),
             Tool("what_if", "Odds of 92 days without overdraft after a change. Combine changes freely.", {
                 "purchase": amount,
                 "purchase_in_days": {"type": "integer", "minimum": 0, "maximum": 77},
@@ -97,13 +100,14 @@ class Toolbox:
         low = f.band[f.tightest]
         return {"today": self.today.isoformat(), "bank": shekels(b["bank"]), "cash": shekels(b["cash"]),
                 "card_not_charged_yet": shekels(sum(self.ledger.pending(self.today).values())),
-                "safe_to_spend_now": shekels(f.spare()), "odds_no_overdraft_pct": percent(f.odds),
+                "safe_to_spend_now": shekels(f.spare()),
+                "surprise_it_can_absorb": shekels(max(0, f.cushion)), "odds_no_overdraft_pct": percent(f.odds),
                 "tightest_day": {"date": f.dates[f.tightest].isoformat(),
                                  "cautious": shekels(low[0]), "likely": shekels(low[1])},
                 "based_on_real_habits": f.learned}
 
-    def _earliest(self, amount):
-        d = self._forecast().earliest(round(amount * 100))
+    def _earliest(self, amount, keep_reserve=0):
+        d = self._forecast().earliest(round(amount * 100), round(keep_reserve * 100))
         return {"possible": d is not None, "date": d and d.isoformat(),
                 "days_from_now": d and (d - self.today).days}
 
@@ -116,7 +120,8 @@ class Toolbox:
         if purchase and not f.covers(purchase_in_days):
             raise ToolError("the card charge for this purchase comes after the 92-day forecast ends, "
                             "so its effect is unknown; try an earlier day")
-        return {"odds_no_overdraft_pct": percent(f.odds), "odds_before_pct": percent(self._forecast().odds)}
+        return {"odds_no_overdraft_pct": percent(f.odds), "odds_before_pct": percent(self._forecast().odds),
+                "surprise_it_can_absorb": shekels(max(0, f.cushion))}
 
     def _spending(self):
         return {"categories": [{"category": c, "last_30_days": shekels(a), "previous_30_days": shekels(b)}

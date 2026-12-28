@@ -13,3 +13,4 @@ jobs:
         with: { node-version: "22" }
       - run: python -m unittest
       - run: python -m evals.calibration --n 120 --workers 2 --max-brier 0.06
+      - run: python -m evals.decisions --n 120 --workers 2 --check

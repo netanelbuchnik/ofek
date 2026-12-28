@@ -60,10 +60,15 @@ class Forecast:
         """The lowest point ahead in a cautious future. Negative when money is missing."""
         return self._safe[0]
 
-    def earliest(self, amount: int) -> date | None:
-        """First day a one-time purchase is safe. Needs two weeks of forecast after it."""
+    def earliest(self, amount: int, reserve: int = 0) -> date | None:
+        """First day a one-time purchase is safe. Needs two weeks of forecast after it.
+
+        `reserve` is kept aside for what the history cannot show: it has to be there from the day
+        of the purchase to the end, before and after the card charge.
+        """
         for i in range(len(self.dates) - 14):
-            if self._charge[i] < len(self.dates) - 7 and self.spare(i) >= amount:
+            if (self._charge[i] < len(self.dates) - 7 and self._safe[i] >= reserve
+                    and self.spare(i) >= amount + reserve):
                 return self.dates[i]
         return None
 

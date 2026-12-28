@@ -72,9 +72,9 @@ function simulate(tx,cfg,today,opt={}){
   suf.forEach(a=>a.sort());
   if(cfg.card){let shown=0;for(let i=1;i<T&&shown<3;i++)if(dates[i]===onDay(ym(dates[i]),cfg.card)){shown++;let est=B.pend[dates[i]]||0;for(let j=1;j<i;j++)if(ci[j]===i)est+=H.mean*f*H.share;for(const b of cfg.bills)if(b.pay==='card')est+=b.a;events.push({date:dates[i],n:'חיוב אשראי',a:-est,est:true})}}
   events.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:b.a-a.a);
-  const room=i=>ci[i]>=T||q(suf[i],1-CONF)<0?0:Math.max(0,q(suf[ci[i]],1-CONF)),lowI=band.reduce((a,b,i)=>b[1]<band[a][1]?i:a,0);
-  const earliest=x=>{for(let i=0;i<T-14;i++)if(ci[i]<T-7&&room(i)>=x)return i;return-1};
-  return{B,H,covers:i=>ci[i]<T,roomAt:i=>i<T-14?room(i):0,dates,band,ok:ok/N,events,lowI,room:Math.floor(room(0)/10)*10,earliest,CONF};
+  const room=i=>ci[i]>=T||q(suf[i],1-CONF)<0?0:Math.max(0,q(suf[ci[i]],1-CONF)),roomKeeping=(i,keep)=>q(suf[i],1-CONF)<keep?0:Math.max(0,room(i)-keep),lowI=band.reduce((a,b,i)=>b[1]<band[a][1]?i:a,0);
+  const earliest=(x,keep=0)=>{for(let i=0;i<T-14;i++)if(ci[i]<T-7&&roomKeeping(i,keep)>=x)return i;return-1};
+  return{B,H,covers:i=>ci[i]<T,roomAt:(i,keep=0)=>i<T-14?roomKeeping(i,keep):0,leftAfter:(i,x)=>Math.max(0,Math.min(q(suf[i],1-CONF),room(i)-x)),dates,band,ok:ok/N,events,lowI,room:Math.floor(room(0)/10)*10,earliest,CONF};
 }
 return{simulate,balances,habits,chargeOf,addD,addM,ym,diff,wd,dim,onDay,parts,T,N};
 })();
